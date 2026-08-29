@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة عباقرة اللغة العربية - الصف الرابع الأساسي</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Font: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 min-h-screen flex flex-col justify-between text-gray-800 p-4">
+
+    <!-- Header / Navbar -->
+    <header class="w-full max-w-4xl mx-auto bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-lg flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🌟</span>
+            <h1 class="text-xl md:text-2xl font-black text-indigo-700">عَبَاقِرَةُ اللُّغَةِ الْعَرَبِيَّةِ</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <button id="soundToggleBtn" onclick="toggleSound()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-3 py-2 rounded-xl font-bold transition flex items-center gap-1 text-sm cursor-pointer">
+                🔊 <span id="soundText">الصوت: مفعل</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-3xl mx-auto my-auto bg-white rounded-3xl shadow-2xl p-6 md:p-8 relative overflow-hidden">
+        
+        <!-- 1. Start Screen -->
+        <div id="startScreen" class="text-center space-y-6">
+            <div class="space-y-2">
+                <span class="text-6xl">📚✨</span>
+                <h2 class="text-3xl font-black text-purple-800">أَهْلاً بِكَ يَا بَطَلُ / يَا بَطَلَةُ!</h2>
+                <p class="text-gray-600 text-lg">أَدْخِلِ اسْمَكَ لِتَبْدَأَ الرِّحْلَةَ المُمْتِعَةَ فِي عَالَمِ النَّحْوِ وَالإِمْلَاءِ</p>
+            </div>
+
+            <form id="startForm" onsubmit="startGame(event)" class="space-y-4 max-w-md mx-auto">
+                <div>
+                    <label for="studentName" class="block text-right font-bold text-gray-700 mb-1">اِسْمُ الطَّالِبِ / الطَّالِبَةِ:</label>
+                    <input type="text" id="studentName" required placeholder="اكتب اسمك الثنائي هنا..." class="w-full px-4 py-3 border-2 border-indigo-200 rounded-2xl focus:outline-none focus:border-indigo-600 text-lg text-center font-semibold">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black py-4 rounded-2xl shadow-lg text-xl transition transform hover:scale-105 cursor-pointer">
+                    اِبْدَأِ اللَّعِبَ الآنَ 🚀
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. Activity Selection Screen -->
+        <div id="activityScreen" class="hidden space-y-6 text-center">
+            <div class="flex justify-between items-center border-b pb-4">
+                <span id="welcomeStudent" class="font-bold text-indigo-700 text-lg">أهلاً بك</span>
+                <button onclick="backToStart()" class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-lg cursor-pointer">تغيير الاسم</button>
+            </div>
+            
+            <h2 class="text-2xl font-black text-purple-800">اخْتَرْ نَشَاطاً لِتَبْدَأَ التَّحَدِّيَ:</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="selectActivity('grammar')" class="bg-gradient-to-br from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white p-6 rounded-2xl shadow-md transition transform hover:scale-105 flex flex-col items-center gap-3 cursor-pointer">
+                    <span class="text-4xl">📐</span>
+                    <span class="font-black text-xl">الْمَهَارَاتُ النَّحْوِيَّةُ</span>
+                    <span class="text-xs bg-white/20 px-2 py-1 rounded-full">اسم، فعل، جمل، مبتدأ وخبر</span>
+                </button>
+
+                <button onclick="selectActivity('spelling')" class="bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white p-6 rounded-2xl shadow-md transition transform hover:scale-105 flex flex-col items-center gap-3 cursor-pointer">
+                    <span class="text-4xl">✍️</span>
+                    <span class="font-black text-xl">الْمَهَارَاتُ الإِمْلَائِيَّةُ</span>
+                    <span class="text-xs bg-white/20 px-2 py-1 rounded-full">تاء مربوطة ومفتوحة، ترتيب</span>
+                </button>
+
+                <button onclick="selectActivity('mixed')" class="bg-gradient-to-br from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white p-6 rounded-2xl shadow-md transition transform hover:scale-105 flex flex-col items-center gap-3 cursor-pointer">
+                    <span class="text-4xl">🏆</span>
+                    <span class="font-black text-xl">تَحَدِّي العَبَاقِرَةِ الشَّامِلُ</span>
+                    <span class="text-xs bg-white/20 px-2 py-1 rounded-full">أسئلة مختلطة ومتنوعة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Quiz / Game Screen -->
+        <div id="quizScreen" class="hidden space-y-6">
+            <!-- Progress & Info Bar -->
+            <div class="flex justify-between items-center bg-indigo-50 px-4 py-2 rounded-xl text-sm font-bold text-indigo-800">
+                <span id="currentActivityTitle">النشاط</span>
+                <span id="questionCounter">السؤال 1 من 10</span>
+                <button onclick="readQuestionTTS()" class="bg-indigo-600 text-white px-3 py-1 rounded-lg hover:bg-indigo-700 flex items-center gap-1 cursor-pointer">
+                    🔊 قراءة السؤال
+                </button>
+            </div>
+
+            <!-- Question Box -->
+            <div class="bg-purple-50 border-2 border-purple-200 p-6 rounded-2xl text-center space-y-4">
+                <p id="questionLevelBadge" class="inline-block bg-purple-200 text-purple-800 text-xs px-3 py-1 rounded-full font-bold">المستوى</p>
+                <p id="questionText" class="text-xl md:text-2xl font-black text-purple-900 leading-relaxed"></p>
+            </div>
+
+            <!-- Options Container -->
+            <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamic Buttons -->
+            </div>
+
+            <!-- Feedback / Next Button Area -->
+            <div id="feedbackArea" class="hidden text-center space-y-3 pt-2">
+                <div id="feedbackMessage" class="font-bold text-lg p-3 rounded-xl"></div>
+                <button onclick="nextQuestion()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3 rounded-xl shadow transition text-lg cursor-pointer">
+                    السُّؤَالُ التَّالِي ⬅️
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. Result Screen -->
+        <div id="resultScreen" class="hidden text-center space-y-6">
+            <span class="text-6xl" id="resultEmoji">🎉</span>
+            <h2 class="text-3xl font-black text-purple-800">أَنْجَزْتَ المَهَمَّةَ بِنَجَاحٍ!</h2>
+            
+            <div class="bg-indigo-50 p-6 rounded-2xl max-w-md mx-auto space-y-3">
+                <p class="text-lg font-bold text-gray-700">اِسْمُ الطَّالِبِ: <span id="resStudentName" class="text-indigo-700"></span></p>
+                <p class="text-lg font-bold text-gray-700">اِسْمُ النَّشَاطِ: <span id="resActivityName" class="text-indigo-700"></span></p>
+                <p class="text-2xl font-black text-purple-700">النَّتِيجَةُ: <span id="resScore">0</span> / 10</p>
+                <div id="starRating" class="text-3xl tracking-widest">⭐⭐⭐⭐⭐</div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-center gap-4 pt-2">
+                <button onclick="printReport()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                    🖨️ طِبَاعَةُ التَّقْرِيرِ
+                </button>
+                <button onclick="sendToWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                    💬 إِرْسَالٌ لِلْمُعَلِّمَةِ عَبْرَ وَاتْسَابْ
+                </button>
+            </div>
+
+            <div>
+                <button onclick="backToActivities()" class="text-indigo-600 hover:underline font-bold text-sm mt-4 inline-block cursor-pointer">
+                    🔄 العَوْدَةُ لِقَائِمَةِ الأَنْشِطَةِ
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer / License & Credits -->
+    <footer class="w-full max-w-4xl mx-auto text-center py-4 text-white/90 text-xs space-y-1">
+        <p>نَسب المُصنَّف - منع الاشتقاق 4.0 دولي (CC BY-ND 4.0) — بإشراف الاستاذة حنين بهلول</p>
+    </footer>
+
+    <!-- Script Application Logic -->
+    <script>
+        // Constants configuration (Teacher Info)
+        const TEACHER_NAME = "الأستاذة حنين بهلول";
+        const TEACHER_WHATSAPP = "972594443518";
+
+        // State variables
+        let studentName = "";
+        let currentActivityKey = "";
+        let currentActivityTitleText = "";
+        let questionsList = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let soundEnabled = true;
+        let answeredCurrent = false;
+
+        // Database of Questions (Aligned with Grade 4 Arabic curriculum, categorized by levels)
+        const db = {
+            grammar: [
+                // Level 1: Introductory (4 questions)
+                { q: "حَدِّدْ نَوْعَ الكَلِمَةِ الآتِيَةِ (مَدْرَسَةٌ):", options: ["اسْمٌ", "فِعْلٌ", "حَرْفٌ"], correct: 0, levelName: "المستوى الأول: تمهيدي" },
+                { q: "حَدِّدْ نَوْعَ الكَلِمَةِ الآتِيَةِ (يَكْتُبُ):", options: ["اسْمٌ", "فِعْلٌ", "حَرْفٌ"], correct: 1, levelName: "المستوى الأول: تمهيدي" },
+                { q: "حَدِّدْ نَوْعَ الكَلِمَةِ الآتِيَةِ (فِي):", options: ["اسْمٌ", "فِعْلٌ", "حَرْفٌ"], correct: 2, levelName: "المستوى الأول: تمهيدي" },
+                { q: "مَا نَوْعُ الجُمْلَةِ الآتِيَةِ (شَرِبَ الطِّفْلُ الحَلِيبَ):", options: ["جُمْلَةٌ اسْمِيَّةٌ", "جُمْلَةٌ فِعْلِيَّةٌ"], correct: 1, levelName: "المستوى الأول: تمهيدي" },
+                // Level 2: Intermediate (3 questions)
+                { q: "مَا نَوْعُ الجُمْلَةِ الآتِيَةِ (السَّمَاءُ صَافِيَةٌ):", options: ["جُمْلَةٌ اسْمِيَّةٌ", "جُمْلَةٌ فِعْلِيَّةٌ"], correct: 0, levelName: "المستوى الثاني: متوسط" },
+                { q: "فِي الجُمْلَةِ الاسْمِيَّةِ (الجَوُّ جَمِيلٌ)، مَا هُوَ المُبْتَدَأُ؟", options: ["الجَوُّ", "جَمِيلٌ", "لا شيء مما ذكر"], correct: 0, levelName: "المستوى الثاني: متوسط" },
+                { q: "فِي الجُمْلَةِ الاسْمِيَّةِ (الوَرْدُ مُتَفَتِّحٌ)، مَا هُوَ الخَبَرُ؟", options: ["الوَرْدُ", "مُتَفَتِّحٌ", "الورد متفتح"], correct: 1, levelName: "المستوى الثاني: متوسط" },
+                // Level 3: Advanced (3 questions)
+                { q: "فِي الجُمْلَةِ الفِعْلِيَّةِ (ذَهَبَ الأَبُ إِلَى العَمَلِ)، مَا هُوَ الفِعْلُ؟", options: ["الأَبُ", "ذَهَبَ", "العَمَلِ"], correct: 1, levelName: "المستوى الثالث: متقدم" },
+                { q: "فِي الجُمْلَةِ الفِعْلِيَّةِ (رَسَمَ التِّلْمِيذُ لَوْحَةً)، مَنْ هُوَ الفَاعِلُ؟", options: ["لَوْحَةً", "رَسَمَ", "التِّلْمِيذُ"], correct: 2, levelName: "المستوى الثالث: متقدم" },
+                { q: "اِخْتَرِ الكَلِمَةَ المناسبةَ لِتَكُون خَبَراً صَحِيحاً: (الحَدِيقَةُ ...)", options: ["واسِعَةٌ", "واسِعَةٍ", "واسِعَةً"], correct: 0, levelName: "المستوى الثالث: متقدم" }
+            ],
+            spelling: [
+                // Level 1: Introductory (4 questions)
+                { q: "اِخْتَرِ الكِلْمَةَ الَّتِي تَنْتَهِي بِتَاءٍ مَرْبُوطَةٍ (ة):", options: ["مُعَلِّمَاتٌ", "حَدِيقَةٌ", "بَيْتٌ"], correct: 1, levelName: "المستوى الأول: تمهيدي" },
+                { q: "اِخْتَرِ الكِلْمَةَ الَّتِي تَنْتَهِي بِتَاءٍ مَفْتُوحَةٍ (ت):", options: ["زَهْرَةٌ", "كُرَةٌ", "بِنْتٌ"], correct: 2, levelName: "المستوى الأول: تمهيدي" },
+                { q: "أَسْمِعْنِي الحَرْفَ النَّاقِصَ لِتَكْوِينِ الكَلِمَةِ (مَدْرَسَ...):", options: ["ة", "ت", "ه"], correct: 0, levelName: "المستوى الأول: تمهيدي" },
+                { q: "اِخْتَرِ الإِمْلَاءَ الصَّحِيحَ لِلْكَلِمَةِ الآتِيَةِ:", options: ["طَائِرَة", "طَائِرَةٌ", "طَائِرَت"], correct: 1, levelName: "المستوى الأول: تمهيدي" },
+                // Level 2: Intermediate (3 questions)
+                { q: "أَيُّ الكَلِمَاتِ الآتِيَةِ كُتِبَتْ إِمْلَائِيّاً بِشَكْلٍ صَحِيحٍ؟", options: ["تفَّاح", "تُفَّاحٌ", "توفّاح"], correct: 1, levelName: "المستوى الثاني: متوسط" },
+                { q: "رَتِّبِ الكَلِمَاتِ الآتِيَةِ لِتُكَوِّنَ جُمْلَةً مُفِيدَةً: (يَطِيرُ / العُصْفُورُ / فِي السَّمَاءِ)", options: ["العُصْفُورُ يَطِيرُ فِي السَّمَاءِ", "يَطِيرُ فِي السَّمَاءِ العُصْفُورُ", "كلا الاجابتين صحيحتان"], correct: 2, levelName: "المستوى الثاني: متوسط" },
+                { q: "مَا هُوَ مُرَادِفُ كَلِمَةِ (فَرِحَ)؟", options: ["حَزِنَ", "سَعِدَ", "تَعِبَ"], correct: 1, levelName: "المستوى الثاني: متوسط" },
+                // Level 3: Advanced (3 questions)
+                { q: "مَا هُوَ مُضَادُّ (عَكْسُ) كَلِمَةِ (قَوِيٌّ)؟", options: ["ضَعِيفٌ", "ذَكِيٌّ", "كَبِيرٌ"], correct: 0, levelName: "المستوى الثالث: متقدم" },
+                { q: "اِخْتَرِ التَّرْتِيبَ الأَحْسَنَ لِلتَّعْبِيرِ عَنِ النَّظَافَةِ:", options: ["النَّظَافَةُ مِنَ الإِيمَانِ", "الإِيمَانُ مِنَ النَّظَافَةِ", "مِنَ الإِيمَانِ النَّظَافَةُ"], correct: 0, levelName: "المستوى الثالث: متقدم" },
+                { q: "اِخْتَرِ الكَلِمَةَ المُنَاسِبَةَ سِيَاقِيّاً: (شَرِبَ الوَلَدُ مَاءً ...)", options: ["بَارِداً", "بَارِدٌ", "بَارِدٍ"], correct: 0, levelName: "المستوى الثالث: متقدم" }
+            ],
+            mixed: [
+                // Level 1: Introductory (3 questions)
+                { q: "حَدِّدِ الجُمْلَةَ الاسْمِيَّةَ مِنْ بَيْنِ الجُمَلِ الآتِيَةِ:", options: ["يَلْعَبُ الأَوْلَادُ بِالكُرَةِ", "الطَّقْسُ جَمِيلٌ اليَوْمَ", "قَرَأَ التِّلْمِيذُ القِصَّةَ"], correct: 1, levelName: "المستوى الأول: تمهيدي" },
+                { q: "اِخْتَرِ الكَلِمَةَ المَكْتُوبَةَ بِشَكْلٍ صَحِيحٍ تَمَاماً:", options: ["مُهَنْدِسُونَ", "مُهَنْدِسُون", "مُهندسونا"], correct: 0, levelName: "المستوى الأول: تمهيدي" },
+                { q: "مَا نَوْعُ الكَلِمَةِ (إِلَى):", options: ["اسْمٌ", "فِعْلٌ", "حَرْفُ جَرٍّ"], correct: 2, levelName: "المستوى الأول: تمهيدي" },
+                // Level 2: Intermediate (4 questions)
+                { q: "فِي الجُمْلَةِ (حَضَرَ المُعَلِّمُ إِلَى الصَّفِّ)، مَا هُوَ الفَاعِلُ؟", options: ["المُعَلِّمُ", "الصَّفِّ", "حَضَرَ"], correct: 0, levelName: "المستوى الثاني: متوسط" },
+                { q: "أَيُّ الكَلِمَاتِ الآتِيَةِ تَنْتَهِي بِتَاءٍ مَفْتُوحَةٍ؟", options: ["مُعَلِّمَاتٌ", "مُعَلِّمَةٌ", "طَاوِلَةٌ"], correct: 0, levelName: "المستوى الثاني: متوسط" },
+                { q: "مَا هُوَ مُرَادِفُ كَلِمَةِ (ذَكِيٌّ)؟", options: ["بَهِيٌّ", "عَبْقَرِيٌّ / فَطِنٌ", "كَسْلَانُ"], correct: 1, levelName: "المستوى الثاني: متوسط" },
+                { q: "اختر الكلمة المناسبة لإكمال الجملة: (ذَهَبْتُ إِلَى ...)", options: ["المَدْرَسَةِ", "المَدْرَسَةُ", "المَدْرَسَةَ"], correct: 0, levelName: "المستوى الثاني: متوسط" },
+                // Level 3: Advanced (3 questions)
+                { q: "فِي الجُمْلَةِ (العِلْمُ نُورٌ)، كَلِمَةُ (نُورٌ) تُمَثِّلُ:", options: ["مُبْتَدَأً", "خَبَراً", "فِعْلاً"], correct: 1, levelName: "المستوى الثالث: متقدم" },
+                { q: "اختر الترتيب الصحيح للجملة الفعلية الآتية:", options: ["تُبْنَى الطُّيُورُ أَعْشَاشَهَا", "أَعْشَاشَهَا تُبْنَى الطُّيُورُ", "الطُّيُورُ تُبْنَى أَعْشَاشَهَا"], correct: 0, levelName: "المستوى الثالث: متقدم" },
+                { q: "ما نوع الجمع في كلمة (مُهَنْدِسُونَ)؟", options: ["جَمْعُ مُذَكَّرٍ سَالِمٍ", "جَمْعُ مُؤَنَّثٍ سَالِمٍ", "جَمْعُ تَكْسِيرٍ"], correct: 0, levelName: "المستوى الثالث: متقدم" }
+            ]
+        };
+
+        // Initialize Tone.js Synth for sound effects
+        let synth;
+        function initAudio() {
+            if (!synth) {
+                synth = new Tone.Synth().toDestination();
+            }
+        }
+
+        function playSuccessSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            try {
+                Tone.start();
+                synth.triggerAttackRelease("C5", "8n", "+0");
+                synth.triggerAttackRelease("E5", "8n", "+0.1");
+                synth.triggerAttackRelease("G5", "4n", "+0.2");
+            } catch (e) {
+                console.log("Audio play error:", e);
+            }
+        }
+
+        function playErrorSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            try {
+                Tone.start();
+                synth.triggerAttackRelease("G3", "8n", "+0");
+                synth.triggerAttackRelease("D3", "4n", "+0.15");
+            } catch (e) {
+                console.log("Audio play error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const textEl = document.getElementById("soundText");
+            if (soundEnabled) {
+                textEl.innerText = "الصوت: مفعل";
+            } else {
+                textEl.innerText = "الصوت: مكتوم";
+            }
+        }
+
+        // Navigation Functions
+        function startGame(event) {
+            event.preventDefault();
+            const inputVal = document.getElementById("studentName").value.trim();
+            if (!inputVal) return;
+            studentName = inputVal;
+            
+            document.getElementById("welcomeStudent").innerText = `مَرْحَباً بِكَ، ${studentName} 🌟`;
+            document.getElementById("startScreen").classList.add("hidden");
+            document.getElementById("activityScreen").classList.remove("hidden");
+        }
+
+        function backToStart() {
+            document.getElementById("activityScreen").classList.add("hidden");
+            document.getElementById("startScreen").classList.remove("hidden");
+        }
+
+        function backToActivities() {
+            document.getElementById("resultScreen").classList.add("hidden");
+            document.getElementById("activityScreen").classList.remove("hidden");
+        }
+
+        function selectActivity(activityKey) {
+            currentActivityKey = activityKey;
+            if (activityKey === 'grammar') currentActivityTitleText = "الْمَهَارَاتُ النَّحْوِيَّةُ";
+            else if (activityKey === 'spelling') currentActivityTitleText = "الْمَهَارَاتُ الإِمْلَائِيَّةُ";
+            else currentActivityTitleText = "تَحَدِّي العَبَاقِرَةِ الشَّامِلُ";
+
+            questionsList = [...db[activityKey]];
+            currentQuestionIndex = 0;
+            score = 0;
+
+            document.getElementById("currentActivityTitle").innerText = currentActivityTitleText;
+            document.getElementById("activityScreen").classList.add("hidden");
+            document.getElementById("quizScreen").classList.remove("hidden");
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answeredCurrent = false;
+            document.getElementById("feedbackArea").classList.add("hidden");
+            
+            const qObj = questionsList[currentQuestionIndex];
+            document.getElementById("questionCounter").innerText = `السُّؤَالُ ${currentQuestionIndex + 1} مِنْ ${questionsList.length}`;
+            document.getElementById("questionLevelBadge").innerText = qObj.levelName;
+            document.getElementById("questionText").innerText = qObj.q;
+
+            const optionsContainer = document.getElementById("optionsContainer");
+            optionsContainer.innerHTML = "";
+
+   
